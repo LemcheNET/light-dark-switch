@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "valdemar@lemche.net",
+                "Name": "Valdemar Lemche"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Switches between the light and dark global theme, GTK and Electron apps included",
+        "Icon": "redshift-status-day",
+        "Id": "net.lemche.colormode",
+        "License": "MIT",
+        "Name": "Light/Dark Switch",
+        "Version": "1.0.0"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

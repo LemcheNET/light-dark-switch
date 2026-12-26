@@ -1,0 +1,62 @@
+#!/bin/bash
+# Switches the desktop between light and dark, GTK and Electron apps included.
+#   color-mode light|dark|toggle   switch; toggle goes to the opposite of the current mode
+#   color-mode state               print light or dark
+#
+# The themes are the ones chosen in System Settings for light and dark (Quick Settings shows the
+# same two). plasma-apply-lookandfeel sets everything but the GTK theme name, so running GTK 3 apps
+# would keep the old theme; KDE's own gtkconfig module sets that.
+# Applying a theme by hand turns off Plasma's automatic day/night switch, if it was on.
+set -euo pipefail
+die() { echo "color-mode: $*" >&2; exit 1; }
+kde() { kreadconfig6 --file kdeglobals --group KDE --key "$1" --default "${2:-}"; }
+gtk_is() { [[ "$(gsettings get org.gnome.desktop.interface gtk-theme)" == "'$1'" ]]; }
+gtk_file_is() {  # KDE writes this file last, about half a second after the call
+    local f="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini"
+    [[ ! -f $f ]] || grep -qxF "gtk-theme-name=$1" "$f"
+}
+gtk_installed() {
+    local dir dirs
+    [[ ! -d $HOME/.themes/$1 ]] || return 0
+    IFS=: read -ra dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    for dir in "${dirs[@]}"; do
+        [[ ! -d $dir/themes/$1 ]] || return 0
+    done
+    return 1
+}
+state() {
+    case "$(gsettings get org.gnome.desktop.interface color-scheme)" in
+        "'prefer-dark'") echo dark ;;
+        *) echo light ;;
+    esac
+}
+
+case "${1:-}" in
+    state) state; exit ;;
+    light|dark) mode=$1 ;;
+    toggle) mode=dark; [[ "$(state)" != dark ]] || mode=light ;;
+    *) echo 'usage: color-mode light|dark|toggle|state' >&2; exit 2 ;;
+esac
+
+exec 9>"${XDG_RUNTIME_DIR:?}/color-mode.lock"
+flock -n 9 || die 'a switch is already running'
+
+if [[ $mode == light ]]; then
+    theme="$(kde DefaultLightLookAndFeel org.kde.breeze.desktop)"
+else
+    theme="$(kde DefaultDarkLookAndFeel org.kde.breezedark.desktop)"
+fi
+out="$(plasma-apply-lookandfeel --apply "$theme" 2>&1 9>&-)" || die "could not apply $theme: $out"
+[[ "$(kde LookAndFeelPackage)" == "$theme" ]] || die "$theme was not applied: $out"
+
+# The GTK theme with the global theme's name, if there is one; otherwise Breeze.
+gtk=$theme
+gtk_installed "$gtk" || gtk=Breeze
+gtk_installed "$gtk" || die "$theme is applied, but there is no GTK theme named $theme or Breeze"
+busctl --user call org.kde.kded6 /modules/gtkconfig org.kde.GtkConfig setGtkTheme s "$gtk" >/dev/null \
+    || die "$theme is applied, but KDE's gtkconfig module did not take the GTK theme"
+for _ in {1..50}; do
+    if gtk_is "$gtk" && gtk_file_is "$gtk"; then exit 0; fi
+    sleep 0.1
+done
+die "$theme is applied, but the GTK theme did not change to $gtk"
