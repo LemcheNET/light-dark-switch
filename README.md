@@ -18,7 +18,7 @@ This widget applies the global theme and then sets the GTK theme through KDE's o
 From source, for your user only, without sudo:
 
 ```sh
-git clone git@github.com:LemcheNET/light-dark-switch.git
+git clone https://github.com/LemcheNET/light-dark-switch.git
 cd light-dark-switch
 make install
 ```
