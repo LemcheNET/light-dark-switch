@@ -3,6 +3,8 @@
 A KDE Plasma 6 panel widget that switches the whole desktop between light and dark with one click,
 GTK and Electron apps that are already open included.
 
+Product page: <https://products.lemche.net/light-dark-switch/>
+
 The icon is a moon in dark mode and a sun in light mode. It also follows a switch made elsewhere,
 such as in Quick Settings.
 
