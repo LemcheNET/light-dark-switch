@@ -1,0 +1,48 @@
+# Builds the light-dark-switch .deb with nfpm (https://nfpm.goreleaser.com):
+#   make deb    (or: VERSION=$(cat VERSION) nfpm package --config packaging/nfpm.yaml --packager deb --target dist/)
+# Run from the repository root. The version is in VERSION.
+#
+# The widget goes where Plasma looks for system-wide widgets, so every user on the machine gets
+# it, and apt updates it. The script stays inside the widget, which finds it by a relative path;
+# /usr/bin only gets a symlink, for the command line.
+name: light-dark-switch
+arch: all
+platform: linux
+version: ${VERSION}
+version_schema: semver
+section: kde
+priority: optional
+maintainer: LemcheNET <https://github.com/LemcheNET>
+description: |
+  Light/Dark Switch, a KDE Plasma 6 panel widget for light and dark mode.
+  One click switches the whole desktop between the light and the dark global
+  theme, GTK and Electron apps that are already open included. The command
+  light-dark-switch does the same from a terminal.
+homepage: https://github.com/LemcheNET/light-dark-switch
+license: MIT
+
+depends:
+  - bash
+  - libglib2.0-bin
+  - systemd
+  - util-linux
+# The Plasma side is recommended, not required, so that the package installs on a CI runner.
+recommends:
+  - plasma-workspace (>= 4:6.0)
+  - libkf6config-bin
+  - kde-config-gtk-style
+
+contents:
+  # The tree keeps the file modes: the script is 0755 in git (the release workflow checks it).
+  - src: ./package/
+    dst: /usr/share/plasma/plasmoids/net.lemche.colormode/
+    type: tree
+  - src: /usr/share/plasma/plasmoids/net.lemche.colormode/contents/code/color-mode
+    dst: /usr/bin/light-dark-switch
+    type: symlink
+  - src: ./README.md
+    dst: /usr/share/doc/light-dark-switch/README.md
+    file_info: {mode: 0644}
+  - src: ./LICENSE
+    dst: /usr/share/doc/light-dark-switch/copyright
+    file_info: {mode: 0644}

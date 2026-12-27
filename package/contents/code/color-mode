@@ -35,7 +35,7 @@ case "${1:-}" in
     state) state; exit ;;
     light|dark) mode=$1 ;;
     toggle) mode=dark; [[ "$(state)" != dark ]] || mode=light ;;
-    *) echo 'usage: color-mode light|dark|toggle|state' >&2; exit 2 ;;
+    *) echo "usage: ${0##*/} light|dark|toggle|state" >&2; exit 2 ;;
 esac
 
 exec 9>"${XDG_RUNTIME_DIR:?}/color-mode.lock"

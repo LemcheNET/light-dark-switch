@@ -18,5 +18,12 @@ described in [SECURITY.md](SECURITY.md).
 | :-- | :-- |
 | `dco` | Every commit has a `Signed-off-by:` line |
 | `test` | `make test` |
+| `Build and smoke-test .deb` | Builds the package, installs it with apt, checks its files and command, purges it |
 
 Pin every GitHub action to a full commit SHA, with its version in a comment.
+
+## Releasing (maintainers)
+
+Raise `VERSION`, and `Version` in `package/metadata.json`, in a pull request. When it reaches `main`,
+the `Release` workflow builds the `.deb`, attests its build provenance, creates the release
+`v<VERSION>` and asks for a rebuild of the LemcheNET apt repository.
