@@ -11,4 +11,17 @@ not in a public issue or pull request. You will get an answer within a week.
 
 ## Supported versions
 
-Only the latest version on `main` gets fixes.
+Only the latest release gets fixes.
+
+## Verifying a release
+
+Every `.deb` comes from the `Release` workflow on `main`, never from a laptop. It has a build
+provenance attestation, which you can check with the GitHub CLI (2.49 or later):
+
+```sh
+gh release download <tag> --repo LemcheNET/light-dark-switch --pattern '*.deb'
+gh attestation verify light-dark-switch_*_all.deb --repo LemcheNET/light-dark-switch
+```
+
+`SHA256SUMS` in each release lists the checksums. The apt repository is signed; `apt` checks the
+signature against the key that the `lemchenet-archive-keyring` package installs.
